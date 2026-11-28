@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.42' );
+define( 'SWIFT_WOO_VERSION', '1.0.43' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -884,11 +884,8 @@ add_filter( 'woocommerce_shipping_package_name', function() {
 	return esc_html__( 'ডেলিভারি চার্জ', 'swift-woo' );
 } );
 
-// Translate Add to Cart button text to Bengali
+// Translate Add to Cart button text to Bengali (Single product page only)
 add_filter( 'woocommerce_product_single_add_to_cart_text', function() {
-	return esc_html__( 'কার্টে যোগ করুন', 'swift-woo' );
-} );
-add_filter( 'woocommerce_product_add_to_cart_text', function() {
 	return esc_html__( 'কার্টে যোগ করুন', 'swift-woo' );
 } );
 
