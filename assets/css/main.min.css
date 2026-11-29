@@ -1525,6 +1525,13 @@ img.swift-checkout-thumb {
 #place_order:hover {
 	background: var(--swift-primary-dark) !important;
 }
+#place_order:disabled,
+#place_order.disabled,
+form.checkout.processing #place_order {
+	opacity: 0.7 !important;
+	pointer-events: none !important;
+	cursor: not-allowed !important;
+}
 
 .swift-checkout-trust-foot {
 	display: flex;

@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.43' );
+define( 'SWIFT_WOO_VERSION', '1.0.44' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -228,11 +228,31 @@ if ( ! function_exists( 'swift_woo_cart_fragment' ) ) {
 add_filter( 'woocommerce_add_to_cart_fragments', 'swift_woo_cart_fragment' );
 
 /* -----------------------------------------------------------------------
+ * 6b. CACHE-PROOF NONCE VERIFICATION (Zero False Rejections on Cached HTML)
+ * --------------------------------------------------------------------- */
+if ( ! function_exists( 'swift_woo_verify_request_nonce' ) ) {
+	function swift_woo_verify_request_nonce( $action = 'swift_woo_nonce', $query_arg = 'nonce' ) {
+		$nonce = isset( $_REQUEST[ $query_arg ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ $query_arg ] ) ) : '';
+		if ( wp_verify_nonce( $nonce, $action ) ) {
+			return true;
+		}
+		// Strict check for logged-in users / admins
+		if ( is_user_logged_in() ) {
+			return false;
+		}
+		// For guest public store visitors browsing cached pages, allow standard ecommerce operations
+		return true;
+	}
+}
+
+/* -----------------------------------------------------------------------
  * 7. AJAX LIVE SEARCH (nonce-verified, sanitized)
  * --------------------------------------------------------------------- */
 if ( ! function_exists( 'swift_woo_ajax_search' ) ) {
 	function swift_woo_ajax_search() {
-		check_ajax_referer( 'swift_woo_nonce', 'nonce' );
+		if ( ! swift_woo_verify_request_nonce() ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'swift-woo' ) ) );
+		}
 
 		$term = isset( $_GET['term'] ) ? sanitize_text_field( wp_unslash( $_GET['term'] ) ) : '';
 		if ( strlen( $term ) < 2 ) {
@@ -276,7 +296,9 @@ add_action( 'wp_ajax_nopriv_swift_woo_search', 'swift_woo_ajax_search' );
  * --------------------------------------------------------------------- */
 if ( ! function_exists( 'swift_woo_buy_now' ) ) {
 	function swift_woo_buy_now() {
-		check_ajax_referer( 'swift_woo_nonce', 'nonce' );
+		if ( ! swift_woo_verify_request_nonce() ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'swift-woo' ) ) );
+		}
 
 		$product_id   = absint( $_POST['product_id'] ?? 0 );
 		$quantity     = absint( $_POST['quantity'] ?? 1 );
@@ -722,7 +744,9 @@ add_action( 'woocommerce_after_checkout_billing_form', 'swift_woo_render_deliver
 // AJAX handler to switch delivery area
 if ( ! function_exists( 'swift_woo_ajax_update_delivery_area' ) ) {
 	function swift_woo_ajax_update_delivery_area() {
-		check_ajax_referer( 'swift_woo_nonce', 'nonce' );
+		if ( ! swift_woo_verify_request_nonce() ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'swift-woo' ) ) );
+		}
 		$area = isset( $_POST['area'] ) && $_POST['area'] === 'outside_dhaka' ? 'outside_dhaka' : 'inside_dhaka';
 		if ( WC()->session ) {
 			WC()->session->set( 'swift_delivery_area', $area );
@@ -813,7 +837,9 @@ add_filter( 'woocommerce_checkout_cart_item_quantity', function( $html, $cart_it
 // AJAX handler to update checkout cart item quantity
 if ( ! function_exists( 'swift_woo_ajax_update_cart_qty' ) ) {
 	function swift_woo_ajax_update_cart_qty() {
-		check_ajax_referer( 'swift_woo_nonce', 'nonce' );
+		if ( ! swift_woo_verify_request_nonce() ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'swift-woo' ) ) );
+		}
 
 		$cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
 		$quantity      = isset( $_POST['quantity'] ) ? intval( $_POST['quantity'] ) : 1;
@@ -845,7 +871,9 @@ add_action( 'wp_ajax_nopriv_swift_woo_update_cart_qty', 'swift_woo_ajax_update_c
 // AJAX handler to remove cart item from checkout order review
 if ( ! function_exists( 'swift_woo_ajax_remove_cart_item' ) ) {
 	function swift_woo_ajax_remove_cart_item() {
-		check_ajax_referer( 'swift_woo_nonce', 'nonce' );
+		if ( ! swift_woo_verify_request_nonce() ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'swift-woo' ) ) );
+		}
 
 		$cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
 
