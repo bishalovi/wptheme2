@@ -1,8 +1,8 @@
 {
-  "version": "1.0.49",
-  "download_url": "https://github.com/bishalovi/wptheme2/archive/refs/tags/v1.0.49.zip",
+  "version": "1.0.50",
+  "download_url": "https://github.com/bishalovi/wptheme2/archive/refs/tags/v1.0.50.zip",
   "details_url": "https://github.com/bishalovi/wptheme2/releases",
   "tested": "6.7",
   "requires_php": "8.2",
-  "changelog": "Release v1.0.49 - Fixed homepage pagination for >16 products, rendered WooCommerce product grid on product search results, removed duplicate preconnect tags, hid duplicate checkout order review heading, and used wp_date() in footer."
+  "changelog": "Release v1.0.50 - Speed boost: non-blocking Google Fonts CSS, LCP hero image fetchpriority=high + eager loading, dequeued unused block CSS on classic WooCommerce views, and disabled external emoji SVG DNS lookup."
 }

@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.49' );
+define( 'SWIFT_WOO_VERSION', '1.0.50' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -123,9 +123,16 @@ if ( ! function_exists( 'swift_woo_enqueue' ) ) {
 			'siteUrl'     => esc_url( home_url( '/' ) ),
 			'whatsapp'    => esc_attr( get_theme_mod( 'swift_whatsapp', '' ) ),
 		) );
+
+		// Dequeue unused block styles on classic WooCommerce views for faster FCP
+		if ( class_exists( 'WooCommerce' ) && ( is_front_page() || is_shop() || is_product_category() || is_product() || is_checkout() ) ) {
+			wp_dequeue_style( 'wc-blocks-style' );
+			wp_dequeue_style( 'wp-block-library' );
+			wp_dequeue_style( 'wp-block-library-theme' );
+		}
 	}
 }
-add_action( 'wp_enqueue_scripts', 'swift_woo_enqueue' );
+add_action( 'wp_enqueue_scripts', 'swift_woo_enqueue', 100 );
 
 /* -----------------------------------------------------------------------
  * 3b. RESOURCE HINTS (Speed Optimization: DNS-Prefetch & Preconnect)
@@ -1061,11 +1068,21 @@ add_action( 'init', 'swift_woo_block_malicious_requests', 1 );
  * 17. SPEED & ASSET OPTIMIZATIONS
  * --------------------------------------------------------------------- */
 
-// 1. Optimize Image Loading Attributes (Lazy loading & async decoding)
+// 1. Optimize Image Loading Attributes (LCP priority + lazy loading & async decoding)
 if ( ! function_exists( 'swift_woo_optimize_image_attributes' ) ) {
 	function swift_woo_optimize_image_attributes( $attr, $attachment, $size ) {
 		if ( ! is_admin() ) {
 			$attr['decoding'] = 'async';
+			// Prioritize main single-product image for LCP (do not lazy-load above-the-fold hero)
+			if ( function_exists( 'is_product' ) && is_product() && in_array( $size, array( 'woocommerce_single', 'full', 'large' ), true ) ) {
+				static $lcp_done = false;
+				if ( ! $lcp_done ) {
+					$lcp_done              = true;
+					$attr['loading']       = 'eager';
+					$attr['fetchpriority'] = 'high';
+					return $attr;
+				}
+			}
 			if ( ! isset( $attr['loading'] ) ) {
 				$attr['loading'] = 'lazy';
 			}
@@ -1074,6 +1091,21 @@ if ( ! function_exists( 'swift_woo_optimize_image_attributes' ) ) {
 	}
 }
 add_filter( 'wp_get_attachment_image_attributes', 'swift_woo_optimize_image_attributes', 10, 3 );
+
+// 1b. Non-blocking Google Fonts CSS (eliminates render-blocking font stylesheet)
+if ( ! function_exists( 'swift_woo_async_google_fonts' ) ) {
+	function swift_woo_async_google_fonts( $html, $handle, $href, $media ) {
+		if ( 'swift-woo-fonts' === $handle && ! is_admin() ) {
+			return '<link rel="stylesheet" id="swift-woo-fonts-css" href="' . esc_url( $href ) . '" media="print" onload="this.media=\'all\'">'
+				. '<noscript><link rel="stylesheet" href="' . esc_url( $href ) . '" media="' . esc_attr( $media ) . '"></noscript>' . "\n";
+		}
+		return $html;
+	}
+}
+add_filter( 'style_loader_tag', 'swift_woo_async_google_fonts', 10, 4 );
+
+// 1c. Disable external WordPress emoji CDN DNS/SVG lookup
+add_filter( 'emoji_svg_url', '__return_false' );
 
 // 2. Disable Self-Pingbacks (Saves database queries & server load)
 if ( ! function_exists( 'swift_woo_disable_self_ping' ) ) {
