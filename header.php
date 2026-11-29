@@ -11,8 +11,6 @@ if ( ! has_action( 'wp_head', 'rel_canonical' ) && is_singular() ) {
 	echo '<link rel="canonical" href="' . esc_url( get_permalink() ) . '">' . "\n";
 }
 ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <?php wp_head(); // OFFICIAL HOOK — never removed ?>
 </head>
 <body <?php body_class(); ?>>

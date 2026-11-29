@@ -32,6 +32,14 @@ get_header();
 			$products_query = new WP_Query( $args );
 
 			if ( $products_query->have_posts() ) {
+				if ( function_exists( 'wc_set_loop_prop' ) ) {
+					wc_set_loop_prop( 'total', $products_query->found_posts );
+					wc_set_loop_prop( 'total_pages', $products_query->max_num_pages );
+					wc_set_loop_prop( 'per_page', 16 );
+					wc_set_loop_prop( 'current_page', $paged );
+					wc_set_loop_prop( 'is_paginated', true );
+				}
+
 				// OFFICIAL HOOK — intact
 				do_action( 'woocommerce_before_shop_loop' );
 

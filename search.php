@@ -16,11 +16,24 @@ get_header();
 	</h1>
 	<?php
 	if ( have_posts() ) :
-		while ( have_posts() ) :
-			the_post();
-			get_template_part( 'template-parts/content', get_post_type() );
-		endwhile;
-		the_posts_pagination();
+		$is_product_search = class_exists( 'WooCommerce' ) && 'product' === get_query_var( 'post_type' );
+		if ( $is_product_search ) :
+			do_action( 'woocommerce_before_shop_loop' );
+			woocommerce_product_loop_start();
+			while ( have_posts() ) :
+				the_post();
+				do_action( 'woocommerce_shop_loop' );
+				wc_get_template_part( 'content', 'product' );
+			endwhile;
+			woocommerce_product_loop_end();
+			do_action( 'woocommerce_after_shop_loop' );
+		else :
+			while ( have_posts() ) :
+				the_post();
+				get_template_part( 'template-parts/content', get_post_type() );
+			endwhile;
+			the_posts_pagination();
+		endif;
 	else :
 		?>
 		<p><?php esc_html_e( 'আপনার সার্চে কিছু পাওয়া যায়নি। আবার চেষ্টা করুন:', 'swift-woo' ); ?></p>
