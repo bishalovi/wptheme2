@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.45' );
+define( 'SWIFT_WOO_VERSION', '1.0.46' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -825,14 +825,14 @@ if ( ! function_exists( 'swift_woo_checkout_product_thumbnail' ) ) {
 			)
 		);
 		$qty = isset( $cart_item['quantity'] ) ? absint( $cart_item['quantity'] ) : 1;
-		$trash_svg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+		$remove_svg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 		$stepper = '<div class="swift-chk-stepper-wrap">'
 			. '<div class="swift-chk-stepper" data-cart-key="' . esc_attr( $cart_item_key ) . '">'
 			. '<button type="button" class="swift-chk-qty-btn swift-chk-qty-minus" aria-label="Decrease">&minus;</button>'
 			. '<span class="swift-chk-qty-val">' . $qty . '</span>'
 			. '<button type="button" class="swift-chk-qty-btn swift-chk-qty-plus" aria-label="Increase">+</button>'
 			. '</div>'
-			. '<button type="button" class="swift-chk-remove-btn" data-cart-key="' . esc_attr( $cart_item_key ) . '" title="' . esc_attr__( 'পণ্যটি মুছুন', 'swift-woo' ) . '" aria-label="Remove item">' . $trash_svg . '</button>'
+			. '<button type="button" class="swift-chk-remove-btn" data-cart-key="' . esc_attr( $cart_item_key ) . '" title="' . esc_attr__( 'পণ্যটি মুছুন (বাতিল করুন)', 'swift-woo' ) . '" aria-label="' . esc_attr__( 'পণ্যটি মুছুন', 'swift-woo' ) . '">' . $remove_svg . '</button>'
 			. '</div>';
 
 		return '<div class="swift-checkout-line-item">'
