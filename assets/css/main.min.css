@@ -1234,8 +1234,8 @@ form.woocommerce-checkout > p:empty,
 	border: 1.5px solid #cbd5e0 !important;
 	border-radius: 5px !important;
 	padding: 4px 8px !important;
-	font-size: 15px !important;
-	height: 34px !important;
+	font-size: 16px !important;
+	height: 36px !important;
 	width: 100% !important;
 	background: #ffffff !important;
 	transition: border-color .2s, box-shadow .2s;
@@ -1423,7 +1423,10 @@ img.swift-checkout-thumb {
 .swift-chk-remove-btn::after {
 	content: "" !important;
 	position: absolute !important;
-	inset: -11px !important;
+	top: -11px !important;
+	right: -11px !important;
+	bottom: -11px !important;
+	left: -11px !important;
 }
 .swift-chk-remove-btn:hover {
 	background: #dc2626 !important;
