@@ -1,8 +1,8 @@
 {
-  "version": "1.0.47",
-  "download_url": "https://github.com/bishalovi/wptheme2/archive/refs/tags/v1.0.47.zip",
+  "version": "1.0.48",
+  "download_url": "https://github.com/bishalovi/wptheme2/archive/refs/tags/v1.0.48.zip",
   "details_url": "https://github.com/bishalovi/wptheme2/releases",
   "tested": "6.7",
   "requires_php": "8.2",
-  "changelog": "Release v1.0.47 - Hidden catalog result count and default sorting globally, perfected order button SVG vertical centering, added anti-malware security shield, and boosted page loading speed."
+  "changelog": "Release v1.0.48 - Fixed all audited PHP, JS, CSS, and updater bugs: restored Shop/Category sorting, fixed single-color cart meta, fixed wc_add_to_cart_message_html return type, optimized gettext & resource hints, improved guest CSRF protection, fixed duplicate JS price calls, fixed cart badge DOM replacement, and improved mobile tap target."
 }

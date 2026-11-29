@@ -252,8 +252,8 @@ input { font-size: 16px; } /* iOS no-zoom */
 /* ==========================================================================
  * CLEAN CATALOG & SHOP VIEW (ichoicebd.com look: zero clunky sorting/counts)
  * ========================================================================== */
-.woocommerce-ordering,
-.woocommerce-result-count,
+.home .woocommerce-ordering,
+.home .woocommerce-result-count,
 .swift-homepage .woocommerce-ordering,
 .swift-homepage .woocommerce-result-count,
 .woocommerce-breadcrumb {
@@ -1405,6 +1405,7 @@ img.swift-checkout-thumb {
 	width: fit-content !important;
 }
 .swift-chk-remove-btn {
+	position: relative !important;
 	display: inline-flex !important;
 	align-items: center !important;
 	justify-content: center !important;
@@ -1418,6 +1419,11 @@ img.swift-checkout-thumb {
 	cursor: pointer !important;
 	line-height: 1 !important;
 	transition: all .15s ease !important;
+}
+.swift-chk-remove-btn::after {
+	content: "" !important;
+	position: absolute !important;
+	inset: -11px !important;
 }
 .swift-chk-remove-btn:hover {
 	background: #dc2626 !important;

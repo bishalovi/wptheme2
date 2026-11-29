@@ -95,10 +95,9 @@ if ( ! class_exists( 'Swift_Woo_Theme_Updater' ) ) {
 
 			// 2. Fallback: Raw update.json on GitHub main branch
 			$json_url = sprintf(
-				'https://raw.githubusercontent.com/%s/%s/main/update.json?nocache=%d',
+				'https://raw.githubusercontent.com/%s/%s/main/update.json',
 				rawurlencode( $this->github_username ),
-				rawurlencode( $this->github_repo ),
-				time()
+				rawurlencode( $this->github_repo )
 			);
 
 			$response = wp_remote_get( $json_url, array(

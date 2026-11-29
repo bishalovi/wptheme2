@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.47' );
+define( 'SWIFT_WOO_VERSION', '1.0.48' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -132,6 +132,9 @@ add_action( 'wp_enqueue_scripts', 'swift_woo_enqueue' );
  * --------------------------------------------------------------------- */
 if ( ! function_exists( 'swift_woo_resource_hints' ) ) {
 	function swift_woo_resource_hints( $urls, $relation_type ) {
+		if ( is_admin() ) {
+			return $urls;
+		}
 		if ( 'preconnect' === $relation_type ) {
 			$urls[] = array(
 				'href' => 'https://fonts.googleapis.com',
@@ -257,7 +260,14 @@ if ( ! function_exists( 'swift_woo_verify_request_nonce' ) ) {
 		if ( is_user_logged_in() ) {
 			return false;
 		}
-		// For guest public store visitors browsing cached pages, allow standard ecommerce operations
+		// For guest public store visitors browsing cached pages, verify same-origin referer when present
+		if ( ! empty( $_SERVER['HTTP_REFERER'] ) ) {
+			$ref_host  = wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ), PHP_URL_HOST );
+			$site_host = wp_parse_url( home_url(), PHP_URL_HOST );
+			if ( $ref_host && $site_host && strtolower( $ref_host ) !== strtolower( $site_host ) ) {
+				return false;
+			}
+		}
 		return true;
 	}
 }
@@ -439,7 +449,7 @@ if ( ! function_exists( 'swift_woo_add_color_cart_data' ) ) {
 					$colors[ absint( $i ) ] = $c;
 				}
 			}
-			if ( count( $colors ) > 1 ) {
+			if ( count( $colors ) >= 1 ) {
 				$cart_item_data['swift_selected_colors'] = $colors;
 			}
 		}
@@ -450,7 +460,7 @@ add_filter( 'woocommerce_add_cart_item_data', 'swift_woo_add_color_cart_data', 1
 
 if ( ! function_exists( 'swift_woo_display_color_cart' ) ) {
 	function swift_woo_display_color_cart( $item_data, $cart_item ) {
-		if ( ! empty( $cart_item['swift_selected_colors'] ) && count( $cart_item['swift_selected_colors'] ) > 1 ) {
+		if ( ! empty( $cart_item['swift_selected_colors'] ) && count( $cart_item['swift_selected_colors'] ) >= 1 ) {
 			$bn_ordinals = array( '১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম' );
 			foreach ( $cart_item['swift_selected_colors'] as $i => $color ) {
 				$ord = isset( $bn_ordinals[ $i ] ) ? $bn_ordinals[ $i ] : ( ( $i + 1 ) . 'তম' );
@@ -467,7 +477,7 @@ add_filter( 'woocommerce_get_item_data', 'swift_woo_display_color_cart', 10, 2 )
 
 if ( ! function_exists( 'swift_woo_save_color_order_meta' ) ) {
 	function swift_woo_save_color_order_meta( $item, $cart_item_key, $values, $order ) {
-		if ( ! empty( $values['swift_selected_colors'] ) && count( $values['swift_selected_colors'] ) > 1 ) {
+		if ( ! empty( $values['swift_selected_colors'] ) && count( $values['swift_selected_colors'] ) >= 1 ) {
 			$bn_ordinals = array( '১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম' );
 			foreach ( $values['swift_selected_colors'] as $i => $color ) {
 				$ord = isset( $bn_ordinals[ $i ] ) ? $bn_ordinals[ $i ] : ( ( $i + 1 ) . 'তম' );
@@ -602,31 +612,35 @@ add_action( 'wp_head', 'swift_woo_seo_meta', 5 );
  * 12. GRIHOTOOLS STYLE CHECKOUT CUSTOMIZATIONS
  *     Zero unset() calls — 100% hook compliant, PixelYourSite friendly
  * --------------------------------------------------------------------- */
-if ( ! function_exists( 'swift_woo_customize_checkout_fields' ) ) {
-	function swift_woo_customize_checkout_fields( $fields ) {
-		// Essential fields with Bengali labels & clean placeholders
-		if ( isset( $fields['billing']['billing_first_name'] ) ) {
-			$fields['billing']['billing_first_name']['label']       = __( 'আপনার সম্পূর্ণ নাম', 'swift-woo' );
-			$fields['billing']['billing_first_name']['placeholder'] = __( 'আপনার নাম লিখুন', 'swift-woo' );
-			$fields['billing']['billing_first_name']['class']       = array( 'form-row-wide', 'swift-field-name' );
-			$fields['billing']['billing_first_name']['required']    = true;
+if ( ! function_exists( 'swift_woo_apply_billing_field_overrides' ) ) {
+	function swift_woo_apply_billing_field_overrides( $billing_fields, $with_classes = false ) {
+		if ( isset( $billing_fields['billing_first_name'] ) ) {
+			$billing_fields['billing_first_name']['label']       = __( 'আপনার সম্পূর্ণ নাম', 'swift-woo' );
+			$billing_fields['billing_first_name']['placeholder'] = __( 'আপনার নাম লিখুন', 'swift-woo' );
+			$billing_fields['billing_first_name']['required']    = true;
+			if ( $with_classes ) {
+				$billing_fields['billing_first_name']['class'] = array( 'form-row-wide', 'swift-field-name' );
+			}
 		}
 
-		if ( isset( $fields['billing']['billing_phone'] ) ) {
-			$fields['billing']['billing_phone']['label']       = __( 'মোবাইল নাম্বার', 'swift-woo' );
-			$fields['billing']['billing_phone']['placeholder'] = __( '১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)', 'swift-woo' );
-			$fields['billing']['billing_phone']['class']       = array( 'form-row-wide', 'swift-field-phone' );
-			$fields['billing']['billing_phone']['required']    = true;
+		if ( isset( $billing_fields['billing_phone'] ) ) {
+			$billing_fields['billing_phone']['label']       = __( 'মোবাইল নাম্বার', 'swift-woo' );
+			$billing_fields['billing_phone']['placeholder'] = __( '১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)', 'swift-woo' );
+			$billing_fields['billing_phone']['required']    = true;
+			if ( $with_classes ) {
+				$billing_fields['billing_phone']['class'] = array( 'form-row-wide', 'swift-field-phone' );
+			}
 		}
 
-		if ( isset( $fields['billing']['billing_address_1'] ) ) {
-			$fields['billing']['billing_address_1']['label']       = __( 'সম্পূর্ণ ডেলিভারি ঠিকানা', 'swift-woo' );
-			$fields['billing']['billing_address_1']['placeholder'] = __( 'বাসা/রোড নং, এলাকা/থানা এবং জেলার নাম লিখুন', 'swift-woo' );
-			$fields['billing']['billing_address_1']['class']       = array( 'form-row-wide', 'swift-field-address' );
-			$fields['billing']['billing_address_1']['required']    = true;
+		if ( isset( $billing_fields['billing_address_1'] ) ) {
+			$billing_fields['billing_address_1']['label']       = __( 'সম্পূর্ণ ডেলিভারি ঠিকানা', 'swift-woo' );
+			$billing_fields['billing_address_1']['placeholder'] = __( 'বাসা/রোড নং, এলাকা/থানা এবং জেলার নাম লিখুন', 'swift-woo' );
+			$billing_fields['billing_address_1']['required']    = true;
+			if ( $with_classes ) {
+				$billing_fields['billing_address_1']['class'] = array( 'form-row-wide', 'swift-field-address' );
+			}
 		}
 
-		// Make non-essential fields optional to ensure seamless submission without unset()
 		$optional_fields = array(
 			'billing_last_name',
 			'billing_company',
@@ -638,9 +652,19 @@ if ( ! function_exists( 'swift_woo_customize_checkout_fields' ) ) {
 			'billing_email',
 		);
 		foreach ( $optional_fields as $f ) {
-			if ( isset( $fields['billing'][ $f ] ) ) {
-				$fields['billing'][ $f ]['required'] = false;
+			if ( isset( $billing_fields[ $f ] ) ) {
+				$billing_fields[ $f ]['required'] = false;
 			}
+		}
+
+		return $billing_fields;
+	}
+}
+
+if ( ! function_exists( 'swift_woo_customize_checkout_fields' ) ) {
+	function swift_woo_customize_checkout_fields( $fields ) {
+		if ( isset( $fields['billing'] ) ) {
+			$fields['billing'] = swift_woo_apply_billing_field_overrides( $fields['billing'], true );
 		}
 
 		if ( isset( $fields['order']['order_comments'] ) ) {
@@ -655,28 +679,7 @@ add_filter( 'woocommerce_checkout_fields', 'swift_woo_customize_checkout_fields'
 
 if ( ! function_exists( 'swift_woo_customize_billing_fields' ) ) {
 	function swift_woo_customize_billing_fields( $fields ) {
-		if ( isset( $fields['billing_first_name'] ) ) {
-			$fields['billing_first_name']['label']       = __( 'আপনার সম্পূর্ণ নাম', 'swift-woo' );
-			$fields['billing_first_name']['placeholder'] = __( 'আপনার নাম লিখুন', 'swift-woo' );
-			$fields['billing_first_name']['required']    = true;
-		}
-		if ( isset( $fields['billing_phone'] ) ) {
-			$fields['billing_phone']['label']       = __( 'মোবাইল নাম্বার', 'swift-woo' );
-			$fields['billing_phone']['placeholder'] = __( '১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)', 'swift-woo' );
-			$fields['billing_phone']['required']    = true;
-		}
-		if ( isset( $fields['billing_address_1'] ) ) {
-			$fields['billing_address_1']['label']       = __( 'সম্পূর্ণ ডেলিভারি ঠিকানা', 'swift-woo' );
-			$fields['billing_address_1']['placeholder'] = __( 'বাসা/রোড নং, এলাকা/থানা এবং জেলার নাম লিখুন', 'swift-woo' );
-			$fields['billing_address_1']['required']    = true;
-		}
-		$optional = array( 'billing_last_name', 'billing_company', 'billing_country', 'billing_city', 'billing_state', 'billing_postcode', 'billing_address_2', 'billing_email' );
-		foreach ( $optional as $k ) {
-			if ( isset( $fields[ $k ] ) ) {
-				$fields[ $k ]['required'] = false;
-			}
-		}
-		return $fields;
+		return swift_woo_apply_billing_field_overrides( $fields, false );
 	}
 }
 add_filter( 'woocommerce_billing_fields', 'swift_woo_customize_billing_fields', 999 );
@@ -798,7 +801,7 @@ add_action( 'woocommerce_cart_calculate_fees', 'swift_woo_apply_delivery_area_fe
 if ( ! function_exists( 'swift_woo_save_delivery_area_order_meta' ) ) {
 	function swift_woo_save_delivery_area_order_meta( $order ) {
 		$area  = WC()->session ? WC()->session->get( 'swift_delivery_area', 'inside_dhaka' ) : 'inside_dhaka';
-		$label = ( $area === 'outside_dhaka' ) ? __( 'ঢাকার বাইরে (৳ ১৩০)', 'swift-woo' ) : __( 'ঢাকার ভিতরে (৳ ৭০)', 'swift-woo' );
+		$label = ( $area === 'outside_dhaka' ) ? __( 'ঢাকার বাইরে', 'swift-woo' ) : __( 'ঢাকার ভিতরে', 'swift-woo' );
 		$order->add_meta_data( __( 'ডেলিভারি এরিয়া', 'swift-woo' ), $label, true );
 	}
 }
@@ -935,7 +938,7 @@ add_filter( 'woocommerce_product_single_add_to_cart_text', function() {
 } );
 
 // Suppress "has been added to your cart" notice on single product page
-add_filter( 'wc_add_to_cart_message_html', '__return_false', 10 );
+add_filter( 'wc_add_to_cart_message_html', '__return_empty_string', 10 );
 
 /* -----------------------------------------------------------------------
  * 15. AUTO-FALLBACK GUTENBERG BLOCKS TO CLASSIC WOOCOMMERCE TEMPLATES
@@ -960,11 +963,18 @@ add_filter( 'the_content', 'swift_woo_classic_checkout_fallback', 20 );
 
 // Translate Subtotal, Total, and English checkout labels to Bengali
 add_filter( 'gettext', function( $translated, $text, $domain ) {
+	static $map = array(
+		'Subtotal'         => 'মোট পণ্য মূল্য',
+		'Total'            => 'সর্বমোট',
+		'Street address'   => 'সম্পূর্ণ ডেলিভারি ঠিকানা',
+		'Phone'            => 'মোবাইল নাম্বার',
+		'Phone (optional)' => 'মোবাইল নাম্বার',
+	);
+	if ( ! isset( $map[ $text ] ) ) {
+		return $translated;
+	}
 	if ( function_exists( 'is_checkout' ) && ( is_checkout() || is_cart() ) ) {
-		if ( 'Subtotal' === $text ) return 'মোট পণ্য মূল্য';
-		if ( 'Total' === $text ) return 'সর্বমোট';
-		if ( 'Street address' === $text ) return 'সম্পূর্ণ ডেলিভারি ঠিকানা';
-		if ( 'Phone' === $text || 'Phone (optional)' === $text ) return 'মোবাইল নাম্বার';
+		return $map[ $text ];
 	}
 	return $translated;
 }, 20, 3 );
@@ -1023,7 +1033,7 @@ add_filter( 'rest_endpoints', 'swift_woo_secure_rest_user_endpoint' );
 // 6. Block Malicious Query Injections (SQL injection, eval, base64, traversal)
 if ( ! function_exists( 'swift_woo_block_malicious_requests' ) ) {
 	function swift_woo_block_malicious_requests() {
-		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? rawurldecode( $_SERVER['REQUEST_URI'] ) : '';

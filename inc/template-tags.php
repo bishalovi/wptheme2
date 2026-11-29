@@ -112,6 +112,20 @@ if ( ! function_exists( 'swift_woo_whatsapp_button' ) ) {
  */
 if ( ! function_exists( 'swift_woo_cod_badge' ) ) {
 	function swift_woo_cod_badge() {
+		$inside_price  = '৳ ৭০';
+		$outside_price = '৳ ১৩০';
+		$packages      = ( function_exists( 'WC' ) && WC()->shipping() ) ? WC()->shipping()->get_packages() : array();
+		if ( ! empty( $packages ) && ! empty( $packages[0]['rates'] ) ) {
+			foreach ( $packages[0]['rates'] as $rate ) {
+				$label = $rate->get_label();
+				$cost  = intval( $rate->get_cost() );
+				if ( mb_strpos( $label, 'ভিতরে' ) !== false || mb_stripos( $label, 'inside' ) !== false ) {
+					$inside_price = '৳ ' . $cost;
+				} elseif ( mb_strpos( $label, 'বাহিরে' ) !== false || mb_strpos( $label, 'বাইরে' ) !== false || mb_stripos( $label, 'outside' ) !== false ) {
+					$outside_price = '৳ ' . $cost;
+				}
+			}
+		}
 		?>
 		<div class="swift-trust-box" aria-label="<?php esc_attr_e( 'ডেলিভারি এবং পেমেন্ট সংক্রান্ত তথ্য', 'swift-woo' ); ?>">
 			<div class="swift-trust-item">
@@ -129,7 +143,7 @@ if ( ! function_exists( 'swift_woo_cod_badge' ) ) {
 				</div>
 				<div class="swift-trust-text">
 					<strong><?php esc_html_e( 'ডেলিভারি চার্জ', 'swift-woo' ); ?></strong>
-					<span><?php esc_html_e( 'ঢাকার ভিতরে ৳ ৭০ | ঢাকার বাইরে ৳ ১৩০', 'swift-woo' ); ?></span>
+					<span><?php echo esc_html( sprintf( __( 'ঢাকার ভিতরে %1$s | ঢাকার বাইরে %2$s', 'swift-woo' ), $inside_price, $outside_price ) ); ?></span>
 				</div>
 			</div>
 			<div class="swift-trust-item">
