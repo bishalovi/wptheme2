@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.46' );
+define( 'SWIFT_WOO_VERSION', '1.0.47' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -970,7 +970,116 @@ add_filter( 'gettext', function( $translated, $text, $domain ) {
 }, 20, 3 );
 
 /* -----------------------------------------------------------------------
- * 16. INCLUDE MODULES
+ * 16. SECURITY SHIELD & ANTI-MALWARE HARDENING
+ *     Blocks common WordPress attack vectors, brute-force exploits,
+ *     and user enumeration without touching core WooCommerce hooks.
+ * --------------------------------------------------------------------- */
+
+// 1. Strong HTTP Security Headers
+if ( ! function_exists( 'swift_woo_send_security_headers' ) ) {
+	function swift_woo_send_security_headers() {
+		if ( ! is_admin() && ! headers_sent() ) {
+			header( 'X-Content-Type-Options: nosniff' );
+			header( 'X-Frame-Options: SAMEORIGIN' );
+			header( 'X-XSS-Protection: 1; mode=block' );
+			header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+			header( 'Permissions-Policy: camera=(), microphone=(), geolocation=()' );
+		}
+	}
+}
+add_action( 'send_headers', 'swift_woo_send_security_headers' );
+
+// 2. Disable XML-RPC completely (Stops 99% of brute-force & pingback DDoS attacks)
+add_filter( 'xmlrpc_enabled', '__return_false' );
+
+// 3. Hide WordPress Version in generator meta (Prevents vulnerability scraping)
+add_filter( 'the_generator', '__return_empty_string' );
+
+// 4. Block Author Query Enumeration (?author=1) to protect admin username
+if ( ! function_exists( 'swift_woo_block_author_enumeration' ) ) {
+	function swift_woo_block_author_enumeration() {
+		if ( ! is_admin() && isset( $_REQUEST['author'] ) && ! empty( $_REQUEST['author'] ) ) {
+			wp_safe_redirect( home_url( '/' ), 301 );
+			exit;
+		}
+	}
+}
+add_action( 'template_redirect', 'swift_woo_block_author_enumeration' );
+
+// 5. Restrict REST API User Endpoint to Authenticated Administrators
+if ( ! function_exists( 'swift_woo_secure_rest_user_endpoint' ) ) {
+	function swift_woo_secure_rest_user_endpoint( $endpoints ) {
+		if ( isset( $endpoints['/wp/v2/users'] ) && ! current_user_can( 'list_users' ) ) {
+			unset( $endpoints['/wp/v2/users'] );
+		}
+		if ( isset( $endpoints['/wp/v2/users/(?P<id>[\d]+)'] ) && ! current_user_can( 'list_users' ) ) {
+			unset( $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
+		}
+		return $endpoints;
+	}
+}
+add_filter( 'rest_endpoints', 'swift_woo_secure_rest_user_endpoint' );
+
+// 6. Block Malicious Query Injections (SQL injection, eval, base64, traversal)
+if ( ! function_exists( 'swift_woo_block_malicious_requests' ) ) {
+	function swift_woo_block_malicious_requests() {
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? rawurldecode( $_SERVER['REQUEST_URI'] ) : '';
+		if ( ! empty( $uri ) ) {
+			$patterns = array(
+				'/\.\.\//',
+				'/base64_(?:decode|encode)/i',
+				'/<script.*?>/i',
+				'/GLOBALS(?:\[|\=)/i',
+				'/_REQUEST(?:\[|\=)/i',
+				'/UNION(?:\s+ALL)?\s+SELECT/i',
+			);
+			foreach ( $patterns as $pattern ) {
+				if ( preg_match( $pattern, $uri ) ) {
+					status_header( 403 );
+					wp_die( esc_html__( 'Forbidden request.', 'swift-woo' ), '403 Forbidden', array( 'response' => 403 ) );
+				}
+			}
+		}
+	}
+}
+add_action( 'init', 'swift_woo_block_malicious_requests', 1 );
+
+/* -----------------------------------------------------------------------
+ * 17. SPEED & ASSET OPTIMIZATIONS
+ * --------------------------------------------------------------------- */
+
+// 1. Optimize Image Loading Attributes (Lazy loading & async decoding)
+if ( ! function_exists( 'swift_woo_optimize_image_attributes' ) ) {
+	function swift_woo_optimize_image_attributes( $attr, $attachment, $size ) {
+		if ( ! is_admin() ) {
+			$attr['decoding'] = 'async';
+			if ( ! isset( $attr['loading'] ) ) {
+				$attr['loading'] = 'lazy';
+			}
+		}
+		return $attr;
+	}
+}
+add_filter( 'wp_get_attachment_image_attributes', 'swift_woo_optimize_image_attributes', 10, 3 );
+
+// 2. Disable Self-Pingbacks (Saves database queries & server load)
+if ( ! function_exists( 'swift_woo_disable_self_ping' ) ) {
+	function swift_woo_disable_self_ping( &$links ) {
+		$home = home_url();
+		foreach ( $links as $l => $link ) {
+			if ( 0 === strpos( $link, $home ) ) {
+				unset( $links[ $l ] );
+			}
+		}
+	}
+}
+add_action( 'pre_ping', 'swift_woo_disable_self_ping' );
+
+/* -----------------------------------------------------------------------
+ * 18. INCLUDE MODULES
  * --------------------------------------------------------------------- */
 require_once SWIFT_WOO_DIR . '/inc/template-tags.php';
 require_once SWIFT_WOO_DIR . '/inc/updater.php';

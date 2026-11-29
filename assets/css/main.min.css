@@ -250,12 +250,19 @@ input { font-size: 16px; } /* iOS no-zoom */
 }
 
 /* ==========================================================================
- * HOMEPAGE CLEAN VIEW (Hide Default Sorting/Count for ichoicebd look)
+ * CLEAN CATALOG & SHOP VIEW (ichoicebd.com look: zero clunky sorting/counts)
  * ========================================================================== */
+.woocommerce-ordering,
+.woocommerce-result-count,
 .swift-homepage .woocommerce-ordering,
 .swift-homepage .woocommerce-result-count,
-.swift-homepage .woocommerce-breadcrumb {
+.woocommerce-breadcrumb {
 	display: none !important;
+	visibility: hidden !important;
+	height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: hidden !important;
 }
 
 .swift-section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 16px; padding-top: 20px; }
@@ -360,7 +367,8 @@ ul.products li.product .swift-card-actions .swift-buy-now-btn {
 /* Single full-width card button (compact 35px height, leaves photo big!) */
 ul.products li.product .swift-card-actions a.button:not(.swift-buy-now-btn),
 ul.products li.product .swift-card-actions .swift-loop-order-btn {
-	display: flex !important;
+	display: inline-flex !important;
+	flex-direction: row !important;
 	width: 100% !important;
 	height: 35px !important;
 	min-height: 35px !important;
@@ -377,7 +385,7 @@ ul.products li.product .swift-card-actions .swift-loop-order-btn {
 	color: #ffffff !important;
 	cursor: pointer !important;
 	text-align: center !important;
-	line-height: 35px !important;
+	line-height: 1 !important;
 	margin: 0 !important;
 	box-sizing: border-box !important;
 	text-decoration: none !important;
@@ -425,25 +433,47 @@ img.wp-smiley {
 	box-shadow: none !important;
 }
 
-/* Button Icon Strict Size Constraints (Zero Twemoji explosion) */
-ul.products li.product .swift-card-actions .swift-btn-icon,
-ul.products li.product .swift-card-actions .swift-btn-icon svg,
-ul.products li.product .swift-card-actions .swift-btn-svg,
-ul.products li.product .swift-card-actions img,
-ul.products li.product .swift-card-actions svg {
+/* Button Icon Strict Size & Perfect Vertical Centering */
+ul.products li.product .swift-card-actions .swift-btn-icon {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
 	width: 15px !important;
 	height: 15px !important;
-	max-width: 15px !important;
-	max-height: 15px !important;
 	min-width: 15px !important;
 	min-height: 15px !important;
-	aspect-ratio: auto !important;
-	display: inline-block !important;
-	vertical-align: middle !important;
-	margin: 0 4px 0 0 !important;
+	max-width: 15px !important;
+	max-height: 15px !important;
+	line-height: 1 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	flex-shrink: 0 !important;
+}
+ul.products li.product .swift-card-actions .swift-btn-icon svg,
+ul.products li.product .swift-card-actions .swift-btn-svg {
+	display: block !important;
+	width: 15px !important;
+	height: 15px !important;
+	min-width: 15px !important;
+	min-height: 15px !important;
+	max-width: 15px !important;
+	max-height: 15px !important;
+	margin: 0 !important;
 	padding: 0 !important;
 	border: none !important;
+	stroke: currentColor !important;
+	vertical-align: middle !important;
 	flex-shrink: 0 !important;
+}
+ul.products li.product .swift-card-actions .swift-btn-text {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	line-height: 1 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
 }
 
 /* ==========================================================================
