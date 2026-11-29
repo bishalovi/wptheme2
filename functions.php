@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-define( 'SWIFT_WOO_VERSION', '1.0.44' );
+define( 'SWIFT_WOO_VERSION', '1.0.45' );
 define( 'SWIFT_WOO_DIR', get_template_directory() );
 define( 'SWIFT_WOO_URI', get_template_directory_uri() );
 
@@ -15,6 +15,7 @@ if ( ! function_exists( 'swift_woo_setup' ) ) {
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
 		add_theme_support( 'custom-logo' );
+		add_theme_support( 'site-icon' );
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 		add_theme_support( 'woocommerce' );
 		add_theme_support( 'wc-product-gallery-zoom' );
@@ -27,6 +28,22 @@ if ( ! function_exists( 'swift_woo_setup' ) ) {
 	}
 }
 add_action( 'after_setup_theme', 'swift_woo_setup' );
+
+/* -----------------------------------------------------------------------
+ * 1.1 FAVICON FALLBACK
+ * Outputs default branded theme favicon if no site icon is set in Customizer
+ * --------------------------------------------------------------------- */
+if ( ! function_exists( 'swift_woo_favicon_fallback' ) ) {
+	function swift_woo_favicon_fallback() {
+		if ( ! function_exists( 'has_site_icon' ) || ! has_site_icon() ) {
+			$img_dir = SWIFT_WOO_URI . '/assets/images';
+			echo '<link rel="icon" type="image/svg+xml" href="' . esc_url( $img_dir . '/favicon.svg' ) . '">' . "\n";
+			echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $img_dir . '/favicon-32x32.png' ) . '">' . "\n";
+			echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $img_dir . '/apple-touch-icon.png' ) . '">' . "\n";
+		}
+	}
+}
+add_action( 'wp_head', 'swift_woo_favicon_fallback', 98 );
 
 /* -----------------------------------------------------------------------
  * 2. WOOCOMMERCE HPOS COMPATIBILITY
