@@ -277,6 +277,11 @@ ul.products.swift-products-grid {
 	padding: 0 !important;
 	list-style: none !important;
 }
+ul.products::before,
+ul.products::after {
+	display: none !important;
+	content: none !important;
+}
 
 ul.products li.product,
 ul.products.swift-products-grid li.product {

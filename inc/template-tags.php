@@ -16,7 +16,12 @@ if ( ! function_exists( 'swift_woo_order_now_button' ) ) {
 		if ( ! $the_product || ! is_a( $the_product, 'WC_Product' ) ) {
 			return;
 		}
-		$label = esc_html( get_theme_mod( 'swift_order_btn_label', '⚡ এখনই অর্ডার করুন' ) );
+		$raw_label = get_theme_mod( 'swift_order_btn_label', 'এখনই অর্ডার করুন' );
+		$label     = esc_html( trim( str_replace( '⚡', '', $raw_label ) ) );
+		if ( empty( $label ) ) {
+			$label = esc_html__( 'এখনই অর্ডার করুন', 'swift-woo' );
+		}
+		$bolt_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
 		?>
 		<button
 			type="button"
@@ -24,7 +29,8 @@ if ( ! function_exists( 'swift_woo_order_now_button' ) ) {
 			data-product-id="<?php echo esc_attr( $the_product->get_id() ); ?>"
 			aria-label="<?php echo esc_attr( $label . ' - ' . $the_product->get_name() ); ?>"
 		>
-			<?php echo esc_html( $label ); ?>
+			<?php echo $bolt_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<span><?php echo $label; ?></span>
 		</button>
 		<?php
 	}
